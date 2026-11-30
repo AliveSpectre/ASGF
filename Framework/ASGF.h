@@ -4,6 +4,7 @@
 #include "Headers/MathAPI.h"
 #include "Headers/CustomizeAPI.h"
 #include "Headers/ResourceAPI.h"
+#include "Headers/StartAPI.h"
 
 // ASGF.h (Advanced Sense Gui Framework).
 // Open Source project.
