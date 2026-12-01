@@ -10,7 +10,6 @@ namespace StartAPI {
         Gdiplus::GdiplusStartupInput gdiplusStartupInput;
         Gdiplus::GdiplusStartup(&gdiplusToken, &gdiplusStartupInput, nullptr);
     }
-
     void GdiStop() {
         if (gdiplusToken != 0) {
             Gdiplus::GdiplusShutdown(gdiplusToken);

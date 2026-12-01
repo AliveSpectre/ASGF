@@ -23,6 +23,8 @@
 
 namespace StartAPI {
 
+    int ASGFStartup(ASGFToken* Token);
+
 	void GdiStart();
 	void GdiStop();
 

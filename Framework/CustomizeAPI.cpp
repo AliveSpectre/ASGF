@@ -110,24 +110,35 @@ namespace CustomAPI {
 
 	void WindowDesignAPI::SetWindowMode(HWND Window, COLORREF Color, DWORD Mode) {
 
-		if (Mode == 1) {
+		if (Mode == ASGF_MODE_COLORKEY || Mode == ASGF_MODE_ALPHA) {
 
-			SetLayeredWindowAttributes(Window, Color, LAYERED, LWA_COLORKEY);
-		}
+			if (!UpdateWindowSettings(Window, 1)) {
+				LONG_PTR exStyle = GetWindowLongPtrW(Window, GWL_EXSTYLE);
+				SetWindowLongPtrW(Window, GWL_EXSTYLE, exStyle | WS_EX_LAYERED);
+			}
 
-		else if (Mode == 2) {
-			SetLayeredWindowAttributes(Window, Color, 255, LWA_ALPHA);
-		}
+			if (Mode == ASGF_MODE_COLORKEY) {
+				SetLayeredWindowAttributes(Window, Color, 0, LWA_COLORKEY);
+			}
 
-		else if (Mode == 3) {
-			BOOL SetDark = TRUE;
-			DwmSetWindowAttribute(Window, 20, &SetDark, sizeof(SetDark));
-		}
+			else {
+				SetLayeredWindowAttributes(Window, 0, 220, LWA_ALPHA);
+			}
 
-		else {
 			return;
 		}
 
+		if (Mode == ASGF_MODE_DARK) {
+
+			if (InternalAPI::IsWindows11()) {
+				BOOL SetDark = TRUE;
+				DwmSetWindowAttribute(Window, 20, &SetDark, sizeof(SetDark));
+			}
+
+			else {
+				MessageBoxW(NULL, L"Warning, Some application features are not supported by your system version.", L"ASGF Notifications", MB_ICONWARNING);
+			}
+		}
 	}
 
 	// TextAPI:
@@ -140,6 +151,46 @@ namespace CustomAPI {
 
 	void TextAPI::RectCenteredText(HDC hdc, RECT Rect, LPCWSTR Text) {
 		DrawText(hdc, Text, -1, &Rect, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+	}
+
+	// Font API
+
+	void SetFont(HDC Window, int Variable, int Size) {
+
+		if (!Window) {
+			return;
+		}
+
+		int Weight = FW_NORMAL;
+		DWORD Italic = FALSE;
+
+		if (Variable == ASGF_FONT_BOLD) {
+			Weight = FW_BOLD;
+		}
+		else if (Variable == ASGF_FONT_ITALIC) {
+			Italic = TRUE;
+		}
+
+		int height = -MulDiv(Size, GetDeviceCaps(Window, LOGPIXELSY), 72);
+
+		HFONT CreatingFont = CreateFontW(
+			height, 0, 0, 0, Weight,
+			Italic, FALSE, FALSE,
+			DEFAULT_CHARSET, OUT_DEFAULT_PRECIS,
+			CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY,
+			DEFAULT_PITCH | FF_DONTCARE, L"Segoe UI"
+
+		);
+
+		if (CreatingFont) {
+
+			HFONT OldFont = (HFONT)SelectObject(Window, CreatingFont);
+
+			if (OldFont && OldFont != GetStockObject(SYSTEM_FONT)) {
+				DeleteObject(OldFont);
+			}
+
+		}
 	}
 
 }
