@@ -50,13 +50,13 @@ namespace CustomAPI {
 	}
 	
 	namespace TextAPI {
-		void WindowText(HDC Window, int x, int y, LPCWSTR Text);
+		void WindowText(HDC hdc, int x, int y, LPCWSTR Text);
 		void RectCenteredText(HDC hdc, RECT Rect, LPCWSTR Text);
 
 	}
 
 	namespace FontAPI {
-		void SetFont(HDC Window, int Variable, int Size);;
+		void SetFont(HDC hdc, int Variable, int Size);;
 
 	}
 

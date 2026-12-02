@@ -143,9 +143,9 @@ namespace CustomAPI {
 
 	// TextAPI:
 
-	void TextAPI::WindowText(HDC Window, int x, int y, LPCWSTR Text) {
+	void TextAPI::WindowText(HDC hdc, int x, int y, LPCWSTR Text) {
 
-		TextOut(Window, x, y, Text, wcslen((const wchar_t*)Text));
+		TextOut(hdc, x, y, Text, wcslen((const wchar_t*)Text));
 
 	}
 
@@ -155,9 +155,9 @@ namespace CustomAPI {
 
 	// Font API
 
-	void SetFont(HDC Window, int Variable, int Size) {
+	void FontAPI::SetFont(HDC hdc, int Variable, int Size) {
 
-		if (!Window) {
+		if (!hdc) {
 			return;
 		}
 
@@ -171,7 +171,7 @@ namespace CustomAPI {
 			Italic = TRUE;
 		}
 
-		int height = -MulDiv(Size, GetDeviceCaps(Window, LOGPIXELSY), 72);
+		int height = -MulDiv(Size, GetDeviceCaps(hdc, LOGPIXELSY), 72);
 
 		HFONT CreatingFont = CreateFontW(
 			height, 0, 0, 0, Weight,
@@ -184,7 +184,7 @@ namespace CustomAPI {
 
 		if (CreatingFont) {
 
-			HFONT OldFont = (HFONT)SelectObject(Window, CreatingFont);
+			HFONT OldFont = (HFONT)SelectObject(hdc, CreatingFont);
 
 			if (OldFont && OldFont != GetStockObject(SYSTEM_FONT)) {
 				DeleteObject(OldFont);

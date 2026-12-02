@@ -15,4 +15,6 @@ namespace AppMath {
 
 	}
 
+	POINT FillPoint(POINT* TargetPoint);
+
 }

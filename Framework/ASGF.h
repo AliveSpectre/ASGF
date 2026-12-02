@@ -5,6 +5,7 @@
 #include "Headers/CustomizeAPI.h"
 #include "Headers/ResourceAPI.h"
 #include "Headers/StartAPI.h"
+#include "Headers/AnimationAPI.h"
 #include "Headers/Safety.h"
 
 // ASGF.h (Advanced Sense Gui Framework).

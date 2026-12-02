@@ -3,7 +3,7 @@
 
 // ASGF WinMain:
 
-#define WinMain int WINAPI WinMain( \
+#define ASGFWinMain int WINAPI WinMain( \
     _In_ HINSTANCE hInstance,\
     _In_opt_ HINSTANCE hPrevInstance,\
     _In_ LPSTR lpCmdLine, \
@@ -12,7 +12,7 @@
 
 // ASGF WndProc:
 
-#define WndProc(Name) LRESULT CALLBACK name( \
+#define ASGFWndProc(Name) LRESULT CALLBACK Name( \
     HWND hwnd, \
     UINT uMsg, \
     WPARAM wParam, \
@@ -22,8 +22,6 @@
 // StartAPI:
 
 namespace StartAPI {
-
-    int ASGFStartup(ASGFToken* Token);
 
 	void GdiStart();
 	void GdiStop();
