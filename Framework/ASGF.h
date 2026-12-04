@@ -10,3 +10,8 @@
 
 // ASGF.h (Advanced Sense Gui Framework).
 // Open Source project.
+
+// Service information:
+
+// Version 0.5
+// Author: AliveSpectre
