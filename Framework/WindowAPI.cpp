@@ -62,7 +62,7 @@ namespace WindowAPI {
 			}
 		}
 
-		POINT ScreenSize = AppMath::ServiceMath::CalculateDisplayCenter();
+		POINT ScreenSize = MathAPI::ServiceMath::CalculateDisplayCenter();
 
 		ScreenSize.x -= (Width / 2);
 		ScreenSize.y -= (Height / 2);
