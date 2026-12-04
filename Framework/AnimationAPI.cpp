@@ -3,8 +3,15 @@
 namespace AnimationAPI {
 
     VOID CALLBACK AnimTimerProc(HWND hwnd, UINT uMsg, UINT_PTR idEvent, DWORD dwTime) {
+
         RectAnimation* Data = (RectAnimation*)idEvent;
-        if (!Data || (!Data->IsRunning && Data->IsFinished)) {
+
+        if (!Data) {
+            KillTimer(hwnd, idEvent);
+            return;
+        }
+
+        if (Data->IsFinished && !Data->AnimationReturn && Data->AnimationGet != ASGF_HOVER && Data->AnimationGet != ASGF_CLICK) {
             KillTimer(hwnd, idEvent);
             return;
         }
@@ -19,124 +26,155 @@ namespace AnimationAPI {
         int AnimationTime,
         int AnimationType,
         int AnimationGet,
+        BOOL AnimationReturn,
         POINT MovementPx
     ) {
 
-        if (Struct.IsRunning || Struct.IsFinished || Struct.InitTime != 0) return;
+        if (Struct.InitTime != 0) {
+            return;
+        }
 
         Struct.TargetWindow = Window;
         Struct.AnimatedRect = AnimatedRect;
         Struct.AnimationTime = AnimationTime;
         Struct.AnimationType = AnimationType;
         Struct.AnimationGet = AnimationGet;
+        Struct.AnimationReturn = AnimationReturn;
         Struct.MovementPx = MovementPx;
 
-        Struct.StartPos = AnimatedRect;
-        Struct.StartTime = 0;
-        Struct.InitTime = GetTickCount();
+        Struct.BasePos = AnimatedRect;
+        Struct.LastTick = GetTickCount();
+        Struct.InitTime = Struct.LastTick;
+        Struct.Progress = 0.0f;
         Struct.IsRunning = FALSE;
         Struct.IsFinished = FALSE;
 
-        if (Window && (AnimationGet == ASGF_AUTO || AnimationGet == ASGF_HOVER || AnimationGet == ASGF_CLICK)) {
+        if (Window) {
             SetTimer(Window, (UINT_PTR)&Struct, 16, AnimTimerProc);
         }
     }
 
     void SetAnimation(RectAnimation* Data, BOOL ManualStart) {
-        if (!Data || Data->AnimationTime <= 0 || Data->IsFinished) return;
 
-        DWORD Now = GetTickCount();
-
-        if (!Data->IsRunning) {
-            BOOL ShouldStart = FALSE;
-
-            POINT Cursor = { 0 };
-            GetCursorPos(&Cursor);
-            if (Data->TargetWindow) {
-                ScreenToClient(Data->TargetWindow, &Cursor);
-            }
-            BOOL IsOver = PtInRect(&Data->AnimatedRect, Cursor);
-
-            switch (Data->AnimationGet) {
-
-            case ASGF_AUTO:
-      
-                if (Now - Data->InitTime >= 150) {
-                    ShouldStart = TRUE;
-                }
-
-                break;
-
-            case ASGF_HOVER:
-                if (IsOver) {
-                    ShouldStart = TRUE;
-                }
-
-                break;
-
-            case ASGF_CLICK:
-                if (IsOver && (GetAsyncKeyState(VK_LBUTTON) & 0x8000)) {
-                    ShouldStart = TRUE;
-                }
-
-                break;
-
-            case ASGF_MANUAL:
-                if (ManualStart) {
-                    ShouldStart = TRUE;
-                    if (Data->TargetWindow) {
-                        SetTimer(Data->TargetWindow, (UINT_PTR)Data, 16, AnimTimerProc);
-                    }
-                }
-
-                break;
-            }
-
-            if (!ShouldStart) {
-                return;
-            }
-
-            Data->StartTime = Now;
-            Data->StartPos = Data->AnimatedRect;
-            Data->IsRunning = TRUE;
+        if (!Data || Data->AnimationTime <= 0) {
             return;
         }
 
-        DWORD Elapsed = Now - Data->StartTime;
-        float Progress = (float)Elapsed / (float)Data->AnimationTime;
+        DWORD Now = GetTickCount();
+        DWORD DeltaTime = Now - Data->LastTick;
+        Data->LastTick = Now;
 
-        if (Progress >= 1.0f) {
-            Progress = 1.0f;
-            Data->IsRunning = FALSE;
-            Data->IsFinished = TRUE;
-            if (Data->TargetWindow) {
-                KillTimer(Data->TargetWindow, (UINT_PTR)Data);
-            }
+        if (DeltaTime > 100) DeltaTime = 16;
+
+        POINT Cursor = { 0 };
+        GetCursorPos(&Cursor);
+        if (Data->TargetWindow) {
+            ScreenToClient(Data->TargetWindow, &Cursor);
         }
 
-        Progress = 1.0f - (1.0f - Progress) * (1.0f - Progress);
+        BOOL IsOver = PtInRect(&Data->BasePos, Cursor) || PtInRect(&Data->AnimatedRect, Cursor);
+
+        float TargetProgress = 0.0f;
+
+        switch (Data->AnimationGet) {
+
+        case ASGF_AUTO:
+
+            if (Now - Data->InitTime >= 150) {
+                if (Data->AnimationReturn && Data->IsFinished) {
+                    TargetProgress = 0.0f;
+                }
+                else {
+                    TargetProgress = 1.0f;
+                }
+            }
+            break;
+
+        case ASGF_HOVER:
+
+            if (IsOver) {
+                TargetProgress = 1.0f;
+            }
+            else {
+                TargetProgress = Data->AnimationReturn ? 0.0f : (Data->IsFinished ? 1.0f : Data->Progress);
+            }
+
+            break;
+
+        case ASGF_CLICK:
+
+            if (IsOver && (GetAsyncKeyState(VK_LBUTTON) & 0x8000)) {
+                Data->IsFinished = FALSE;
+                TargetProgress = 1.0f;
+            }
+            else if (Data->AnimationReturn) {
+                TargetProgress = 0.0f;
+            }
+            else {
+                TargetProgress = Data->IsRunning || Data->IsFinished ? 1.0f : 0.0f;
+            }
+            break;
+
+        case ASGF_MANUAL:
+
+            if (ManualStart) {
+                TargetProgress = 1.0f;
+            }
+            else {
+                TargetProgress = Data->AnimationReturn ? 0.0f : (Data->IsFinished ? 1.0f : Data->Progress);
+            }
+            break;
+        }
+
+        float Step = (float)DeltaTime / (float)Data->AnimationTime;
+
+        if (Data->Progress < TargetProgress) {
+            Data->Progress += Step;
+            if (Data->Progress >= TargetProgress) {
+                Data->Progress = TargetProgress;
+                if (Data->Progress == 1.0f) Data->IsFinished = TRUE;
+            }
+            Data->IsRunning = (Data->Progress != TargetProgress);
+        }
+        else if (Data->Progress > TargetProgress) {
+
+            Data->Progress -= Step;
+
+            if (Data->Progress <= TargetProgress) {
+                Data->Progress = TargetProgress;
+
+                if (Data->Progress == 0.0f) {
+                    Data->IsFinished = FALSE;
+                }
+
+            }
+
+            Data->IsRunning = (Data->Progress != TargetProgress);
+        }
+
+        else {
+            Data->IsRunning = FALSE;
+        }
+
+        float Eased = 1.0f - (1.0f - Data->Progress) * (1.0f - Data->Progress);
 
         POINT Offset = {
-            (LONG)(Data->MovementPx.x * Progress),
-            (LONG)(Data->MovementPx.y * Progress)
+            (LONG)(Data->MovementPx.x * Eased),
+            (LONG)(Data->MovementPx.y * Eased)
         };
-
         POINT Delta = { 0, 0 };
 
         switch (Data->AnimationType) {
-
         case ASGF_BOTTOM: Delta.y = Offset.y; break;
         case ASGF_TOP: Delta.y = -Offset.y; break;
         case ASGF_BOTTOMRIGHT: Delta.x = Offset.x; Delta.y = Offset.y; break;
         case ASGF_BOTTOMLEFT: Delta.x = -Offset.x; Delta.y = Offset.y; break;
         case ASGF_TOPRIGHT: Delta.x = Offset.x; Delta.y = -Offset.y; break;
         case ASGF_TOPLEFT: Delta.x = -Offset.x; Delta.y = -Offset.y; break;
-
         }
 
-        Data->AnimatedRect = Data->StartPos;
+        Data->AnimatedRect = Data->BasePos;
         OffsetRect(&Data->AnimatedRect, Delta.x, Delta.y);
-
     }
 
 }

@@ -36,13 +36,15 @@ typedef struct {
 	int AnimationTime;
 	int AnimationType;
 	int AnimationGet;
+	BOOL AnimationReturn;
 	POINT MovementPx;
 
 	// Internal Information:
 
-	RECT StartPos;
-	DWORD StartTime;
+	RECT BasePos;
+	DWORD LastTick;
 	DWORD InitTime;
+	float Progress;
 	BOOL IsRunning;
 	BOOL IsFinished;
 
@@ -57,6 +59,7 @@ namespace AnimationAPI {
 		int AnimationTime,
 		int AnimationType,
 		int AnimationGet,
+		BOOL AnimationReturn,
 		POINT MovementPx
 	);
 
