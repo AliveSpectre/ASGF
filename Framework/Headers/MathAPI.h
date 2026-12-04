@@ -1,7 +1,7 @@
 #pragma once
 #include <windows.h>
 
-namespace AppMath {
+namespace MathAPI {
 
 	namespace ServiceMath {
 		void CalculateDisplaySize(int* Width, int* Height);

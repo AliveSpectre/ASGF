@@ -1,6 +1,6 @@
 #include "Headers/MathAPI.h"
 
-namespace AppMath {
+namespace MathAPI {
 
 	// Service Math:
 
