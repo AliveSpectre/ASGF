@@ -2,7 +2,7 @@
 #include <windows.h>
 #include <dwmapi.h>
 #include <gdiplus.h>
-#include "Safety.h"
+#include "SafetyAPI.h"
 
 #pragma comment(lib, "gdiplus.lib")
 #pragma comment(lib, "dwmapi.lib")
@@ -14,10 +14,12 @@ enum ASGF_Types {
 	ASGF_MODE_ALPHA = 2,
 	ASGF_MODE_DARK = 3,
 
+	ASGF_MODE_DEFAULT = 4,
+
 	// Fonts Variable
-	ASGF_FONT_BOLD = 4,
-	ASGF_FONT_ITALIC = 5,
-	ASGF_FONT_DEFAULT = 6
+	ASGF_FONT_BOLD = 5,
+	ASGF_FONT_ITALIC = 6,
+	ASGF_FONT_DEFAULT = 7
 
 };
 
